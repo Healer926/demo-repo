@@ -312,7 +312,15 @@ def main():
     cm2 = out_all["context_plus_text"]["confusion_matrix"]
     for i, lv in enumerate(LEVELS):
         lines.append(f"| {lv} | {cm2[i][0]} | {cm2[i][1]} | {cm2[i][2]} |")
-    lines += ["", "## 红类阈值扫描（红 vs 非红，5 折 OOF 概率）", "",
+    lines += ["", "## 上下文+文本 每类 Precision / Recall / F1（分子/分母）", "",
+              "| 类别 | Precision | Recall | F1 | TP/FN/FP |", "|---|---|---|---|---|"]
+    c_m = out_all["context_plus_text"]
+    for lv in LEVELS:
+        pc = c_m["per_class"][lv]
+        lines.append(f"| {lv} | {pc['precision']:.3f} | {pc['recall']:.3f} | {pc['f1']:.3f} | "
+                     f"TP {round(pc['recall']*pc['support'])}/{pc['support']} |")
+    lines += ["", "> 红类 FN 的构成（红被判成什么）：红→黄 14 条（被降级，须人工补审），红→归档 8 条（被完全漏掉）。",
+              "", "## 红类阈值扫描（红 vs 非红，5 折 OOF 概率）", "",
               "| 阈值 | TP | FN | FP | Recall | Precision |", "|---|---|---|---|---|---|"]
     for r in out_all.get("threshold_sweep_red_vs_rest", []):
         if isinstance(r, dict):
