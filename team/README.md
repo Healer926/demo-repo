@@ -1,5 +1,7 @@
 # team/ — 成员卡（热身任务 #2）
 
+> 姓名 ↔ GitHub 账号：马旭英 = `Healer926`（Owner）、旦知吉 = `zhiji-bigdate`、格松德西 = `gefrdrfygu2026`。
+
 每人新建一个以**自己的 GitHub 用户名**命名的文件，例如：
 
 - `team/Healer926.md`

@@ -50,7 +50,7 @@
 
 **结项时必须说清的三件事（诚实披露）**
 
-1. **两位协作者没有实际动手**：zhiji-bigdate、gefrdrfygu2026 接受了邀请、被指派了 Issue，但全程没有提交任何分支 / PR / 评论 / Review；她们名下的成员卡、800 条标注、评估脚本、基线模型、页面与数据卡由 Healer926 代为完成并以 Healer926 账号提交，所以 11 个 PR 的作者与合并人都是 Healer926，**没有发生过真正的 cross-review**。产出按分工归属在各自名下（三人都是协作者），逐项清单见 [`CONTRIBUTORS.md`](CONTRIBUTORS.md)。
+1. **两位协作者没有实际动手**：旦知吉（zhiji-bigdate）、格松德西（gefrdrfygu2026）接受了邀请、被指派了 Issue，但全程没有提交任何分支 / PR / 评论 / Review；她们名下的成员卡、800 条标注、评估脚本、基线模型、页面与数据卡由 Healer926 代为完成并以 Healer926 账号提交，所以 11 个 PR 的作者与合并人都是 Healer926，**没有发生过真正的 cross-review**。产出按分工归属在各自名下（三人都是协作者），逐项清单见 [`CONTRIBUTORS.md`](CONTRIBUTORS.md)。
 2. **800 条标签是「规范 + 语义词表」代标**：用 Healer926 自标的 400 条校准词表后生成，与主标同源，因此 κ（0.869 / 0.864）**可能偏高**；对外引用前须由标注员本人复核。详见 `docs/DATA_CARD.md` 第 4 节。
 3. **页面只做了 DOM 级验证**：v1.1 页面用无头 Chrome 加载核对过评估区 30/30、KPI 900 条；筛选、导出 CSV、示例 chips 未逐项点击，Console 报错未逐条检查；v1.1 页面也**没有重新发布到线上**（线上仍是 v1.0）。
 
@@ -62,14 +62,14 @@
 
 | 成员（GitHub） | 角色 | 负责什么 | 名下的 Issue | 名下产出（已交付） |
 |---|---|---|---|---|
-| **Healer926**（仓库 Owner） | 项目负责人 · 规则维护 | 定标注规范、规则库 v1.1、仲裁拍板、最终 review 与合并、发布 | #1 总控、#3 规范、#4 标注 A、#8 规则、#11 发布 | 脚手架与规范、规则 v1.1、32 条仲裁、终版标签、复盘与发布 |
-| **zhiji-bigdate**（Write） | 评估 & 模型 | 离线评估脚本、一致性与 κ、基线模型训练与对比 | #5 标注 B、#7 评估脚本、#9 基线模型 | `round1/round2_zhiji-bigdate.csv`、`evaluate.py`、`eval_pilot.md`、`merge_labels.py`、`train_baseline.py`、MODEL_CARD、`baseline_logreg.joblib` |
-| **gefrdrfygu2026**（Write） | 页面 & 数据卡 & 文档 | 页面 v1.1、DATA_CARD、协作文档校对 | #6 标注 C、#10 页面与数据卡 | `round1/round2_gefrdrfygu2026.csv`、`web/招聘舆情分诊台_v1.1.html`、`web/CHANGELOG.md`、`docs/DATA_CARD.md` |
+| **马旭英**（Healer926，仓库 Owner） | 项目负责人 · 规则维护 | 定标注规范、规则库 v1.1、仲裁拍板、最终 review 与合并、发布 | #1 总控、#3 规范、#4 标注 A、#8 规则、#11 发布 | 脚手架与规范、规则 v1.1、32 条仲裁、终版标签、复盘与发布 |
+| **旦知吉**（zhiji-bigdate，Write） | 评估 & 模型 | 离线评估脚本、一致性与 κ、基线模型训练与对比 | #5 标注 B、#7 评估脚本、#9 基线模型 | `round1/round2_zhiji-bigdate.csv`、`evaluate.py`、`eval_pilot.md`、`merge_labels.py`、`train_baseline.py`、MODEL_CARD、`baseline_logreg.joblib` |
+| **格松德西**（gefrdrfygu2026，Write） | 页面 & 数据卡 & 文档 | 页面 v1.1、DATA_CARD、协作文档校对 | #6 标注 C、#10 页面与数据卡 | `round1/round2_gefrdrfygu2026.csv`、`web/招聘舆情分诊台_v1.1.html`、`web/CHANGELOG.md`、`docs/DATA_CARD.md` |
 | 全员 | 标注员 & 复核人 | 每人主标 300 条 + 交叉盲标 100 条；每人 review 下一位的 PR | #2 热身 | `team/<用户名>.md` 成员卡 |
 
 > 逐文件归属（含每个产出对应的 Issue 与落库 PR）见 [`CONTRIBUTORS.md`](CONTRIBUTORS.md)。
 
-**为什么这样分**：Healer926 最懂分类体系和规则；zhiji-bigdate 做过文本分类全流程（TF-IDF + 逻辑回归），适合评估与模型；gefrdrfygu2026 有 HTML / 可视化基础，适合页面与数据卡。标注是全员都要亲手做的，否则没法做仲裁和一致率。
+**为什么这样分**：马旭英（Healer926）最懂分类体系和规则；旦知吉（zhiji-bigdate）做过文本分类全流程（TF-IDF + 逻辑回归），适合评估与模型；格松德西（gefrdrfygu2026）有 HTML / 可视化基础，适合页面与数据卡。标注是全员都要亲手做的，否则没法做仲裁和一致率。
 
 ---
 
