@@ -4,7 +4,7 @@
 > 没做过协作也没关系：按 [`docs/协作指南.md`](docs/协作指南.md) 一步步来。
 
 - 线上页面（当前线上仍是 v1.0；v1.1 页面在 [`web/招聘舆情分诊台_v1.1.html`](web/招聘舆情分诊台_v1.1.html)，未重新发布）：<https://workbuddy.link/p/UnS04aqYIYeQD9CMSIgxjs>
-- 任务看板（Issues）：<https://github.com/Healer926/demo-repo/issues>（11 条任务已全部完成并关闭，默认列表只显示 Open，看已关闭：<https://github.com/Healer926/demo-repo/issues?q=is%3Aissue+is%3Aclosed>）
+- 任务看板（Issues）：<https://github.com/Healer926/demo-repo/issues>（11 条任务已全部完成；Issue 已重新打开，正文清单全部勾完，列表里可直接看到）
 - 任务分配总表：[`docs/任务分配.md`](docs/任务分配.md)（11 条任务 × 负责人 × 产出 × PR，一页看全）
 - 里程碑（v1.1 协作演练）：<https://github.com/Healer926/demo-repo/milestone/1>
 - 版本发布（v1.1）：<https://github.com/Healer926/demo-repo/releases/tag/v1.1>
@@ -46,7 +46,7 @@
 | 评估脚本 | 一致率 · Cohen's κ · 混淆矩阵 · 每类 P/R/F1 · 红色召回，一条命令出报告 | `scripts/evaluate.py` |
 | 基线模型 | TF-IDF(char1–3)+LogReg：测试集 Macro-F1 **0.564** / 准确率 0.683；同测试集规则 v1.1 **0.771** / 0.717 → **v1.2 仍走「规则为主 + 模型做边界复核」** | `models/MODEL_CARD.md`、`reports/model_vs_rules.md` |
 | 页面 v1.1 + 数据卡 | 页面内规则同步 3 条新规则，评估区 30/30、0 错例；数据卡写清来源、标注、仲裁与已知偏差 | `web/招聘舆情分诊台_v1.1.html`、`web/CHANGELOG.md`、`docs/DATA_CARD.md` |
-| 发布 | annotated tag `v1.1` + Release notes；11 条 Issue、里程碑「v1.1 协作演练」全部关闭 | [releases/tag/v1.1](https://github.com/Healer926/demo-repo/releases/tag/v1.1) |
+| 发布 | annotated tag `v1.1` + Release notes；11 条 Issue 验收完成（已重新打开便于查看）、里程碑「v1.1 协作演练」已验收 | [releases/tag/v1.1](https://github.com/Healer926/demo-repo/releases/tag/v1.1) |
 
 **结项时必须说清的三件事（诚实披露）**
 
