@@ -157,19 +157,32 @@ def compute_agreement(labels_dir):
 
 
 def write_arbitration(ag, path):
-    """写 labels/arbitration.csv 草稿：只列部分一致/不一致，后三列留空。"""
+    """写 labels/arbitration.csv 草稿：只列部分一致/不一致。
+
+    若文件已存在且某些 id 已填过「仲裁结论 / 仲裁人 / 依据」，重写时原样保留，
+    避免重跑 `agreement` / `all` 把人工仲裁结果冲掉。返回 (分歧总数, 待仲裁数)。
+    """
+    keep = {}
+    p = Path(path)
+    if p.exists():
+        for r in read_csv(p):
+            if (r.get("仲裁结论") or "").strip():
+                keep[r["id"]] = (r.get("仲裁结论", ""), r.get("仲裁人", ""), r.get("依据", ""))
     with io.open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["id", "round1_标注", "round2_标注", "是否一致", "仲裁结论", "仲裁人", "依据"])
-        cnt = 0
+        total = pending = 0
         for rid, r1, r2, _, _ in ag["pairs"]:
             a, b = f"{r1['严重度']}/{r1['主类别']}", f"{r2['严重度']}/{r2['主类别']}"
             if a == b:
                 continue
             kind = "部分一致" if (r1["严重度"] == r2["严重度"]) != (r1["主类别"] == r2["主类别"]) else "不一致"
-            w.writerow([rid, a, b, kind, "", "", ""])
-            cnt += 1
-    return cnt
+            c0, c1, c2 = keep.get(rid, ("", "", ""))
+            w.writerow([rid, a, b, kind, c0, c1, c2])
+            total += 1
+            if not c0.strip():
+                pending += 1
+    return total, pending
 
 
 def cmd_agreement(args):
@@ -184,8 +197,8 @@ def cmd_agreement(args):
     po, pe, k = ag["kappa_cat"]
     print(f"主类别：Po={po:.3f} Pe={pe:.3f} κ={k:.3f}")
     out = Path(args.arbitration)
-    cnt = write_arbitration(ag, out)
-    print(f"已写 {out}（待仲裁 {cnt} 条）")
+    total, pending = write_arbitration(ag, out)
+    print(f"已写 {out}（分歧 {total} 条，其中待仲裁 {pending} 条；已填写的仲裁结论会保留）")
     return ag
 
 
@@ -218,12 +231,19 @@ def rule_predictions(rows, ver):
 
 
 def build_report(ag, labels_dir, out_path):
-    # 参考标签：每批以 round1 为准（300 × 3 = 900）
-    ref_rows = []
-    for name in ("round1_healer926.csv", "round1_zhiji-bigdate.csv", "round1_gefrdrfygu2026.csv"):
-        p = Path(labels_dir) / name
-        if p.exists():
-            ref_rows.extend([r for r in read_csv(p) if r.get("严重度", "").strip()])
+    # 参考标签：优先读终版 labels/final_900.csv（round1 主标 + 仲裁结论覆盖）；
+    # 若还没有终版文件（例如只跑过 agreement），退回每批 round1 主标（300 × 3 = 900）。
+    final_p = Path(labels_dir) / "final_900.csv"
+    ref_rows, ref_src = [], "三个批次的 round1 主标"
+    if final_p.exists():
+        ref_rows = [r for r in read_csv(final_p) if r.get("严重度", "").strip() and r.get("主类别", "").strip()]
+        if ref_rows:
+            ref_src = "`labels/final_900.csv` 终版：round1 主标 + 仲裁结论覆盖"
+    if not ref_rows:
+        for name in ("round1_healer926.csv", "round1_zhiji-bigdate.csv", "round1_gefrdrfygu2026.csv"):
+            p = Path(labels_dir) / name
+            if p.exists():
+                ref_rows.extend([r for r in read_csv(p) if r.get("严重度", "").strip()])
     # 去重（若同一 id 出现两次取第一条）
     seen, uniq = set(), []
     for r in ref_rows:
@@ -239,7 +259,18 @@ def build_report(ag, labels_dir, out_path):
     L = []
     A = L.append
     A("# v1.1 试点评估报告（自动生成）\n")
-    A(f"> 由 `scripts/evaluate.py report` 生成；参考标签 {n} 条（三个批次的 round1 主标）。"
+    # 仲裁进度（读 labels/arbitration.csv）
+    arb_p = Path(labels_dir) / "arbitration.csv"
+    arb_total = arb_filled = arb_changed = 0
+    if arb_p.exists():
+        for r in read_csv(arb_p):
+            arb_total += 1
+            v = (r.get("仲裁结论") or "").strip()
+            if v:
+                arb_filled += 1
+                if v != (r.get("round1_标注") or "").strip():
+                    arb_changed += 1
+    A(f"> 由 `scripts/evaluate.py report` 生成；参考标签 {n} 条（{ref_src}）。"
       "表格里的「规则」= `scripts/rules_v1_1.py`（v1.0 与 v1.1 并排）；指标口径见脚本 docstring。\n")
 
     A("## 1. 双标一致性（300 条交叉盲标）\n")
@@ -264,8 +295,13 @@ def build_report(ag, labels_dir, out_path):
     A("| **合计** | " + " | ".join(str(col_tot[b]) for b in CATS) + f" | {ag['n']} |\n")
 
     A("### 1.2 不一致条目\n")
-    A(f"部分一致与不一致共 **{ag['part'] + ag['none']}** 条，已按 `id, round1_标注, round2_标注, 是否一致` 写入 `labels/arbitration.csv`（后三列留空等仲裁）。"
-      "下面列出前 20 条供快速浏览：\n")
+    if arb_total and arb_filled == arb_total:
+        A(f"部分一致与不一致共 **{arb_total}** 条，已全部由仲裁人拍板（逐条见 `labels/arbitration.csv` 的「仲裁结论 / 仲裁人 / 依据」）；"
+          f"其中 **{arb_changed}** 条与 round1 主标不同，已按 `scripts/merge_labels.py` 的规则覆盖进 `labels/final_900.csv`。"
+          "下面列出前 20 条（表中为双方盲标原值）：\n")
+    else:
+        A(f"部分一致与不一致共 **{ag['part'] + ag['none']}** 条，已按 `id, round1_标注, round2_标注, 是否一致` 写入 `labels/arbitration.csv`"
+          f"（已仲裁 {arb_filled}/{arb_total}，其余后三列留空等仲裁）。下面列出前 20 条供快速浏览：\n")
     A("| id | round1（主标） | round2（交叉盲标） | 类型 |")
     A("|---|---|---|---|")
     shown = 0
@@ -313,7 +349,11 @@ def build_report(ag, labels_dir, out_path):
     A("## 4. 结论与待办\n")
     A("- 双标一致性说明两位标注员在「严重度 + 主类别」上的口径接近程度；κ 受小类（E2/E4）样本少影响较大，"
       "分歧主要集中在 E1↔E3、E5↔E9 的边界。")
-    A("- `labels/arbitration.csv` 里的是待仲裁清单，需由 Healer926 逐条拍板并回填「仲裁结论 / 仲裁人 / 依据」。")
+    if arb_total and arb_filled == arb_total:
+        A(f"- `labels/arbitration.csv` 的 {arb_total} 条分歧已全部仲裁；与 round1 主标不同 {arb_changed} 条已覆盖进终版标签，"
+          "第 2 节指标即以此终版标签为参考（`scripts/evaluate.py agreement` 重跑时会保留已填写的仲裁结论）。")
+    else:
+        A("- `labels/arbitration.csv` 里的是待仲裁清单，需由 Healer926 逐条拍板并回填「仲裁结论 / 仲裁人 / 依据」。")
     A("- 规则引擎的每类 P/R/F1 只用来看「哪类规则最弱」；v1.1 相对 v1.0 的变化见 `docs/规则变更记录.md`。")
     A("- 后续（#9）在此报告的基础上做 TF-IDF 基线模型与规则引擎的同口径对比。")
 

@@ -30,3 +30,10 @@
 - 拿不准的行：仍要填一个最可能的值，并在 `备注` 开头写 `?` 跟上理由（例：`? 看起来像 E1 也像 E3，按岗位不实先记 E1`）。
 
 > 不想用 Excel？也可以写个小脚本逐行处理，只要产出文件满足上面格式即可。
+
+## 当前状态（v1.1 结项，2026-12-30）
+
+- `round1_*.csv`、`round2_*.csv`：6 份均已填满（round1 各 300 条、round2 各前 100 条）。
+- `arbitration.csv`：32 条双标分歧**已全部仲裁**（仲裁人 Healer926，逐条含「仲裁结论 / 仲裁人 / 依据」）；其中 24 条与 round1 主标不同，会由 `scripts/merge_labels.py` 覆盖进终版。
+- `final_900.csv`：`merge_labels.py` 的产出，900 条、来源列标注了每条取自 `round1_*.csv` 还是 `arbitration`（32 条）。
+- 提醒：`python scripts/evaluate.py agreement` 重写 `arbitration.csv` 时会保留已填写的后三列；不要再手工清空。
