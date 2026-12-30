@@ -15,7 +15,7 @@
   2) 仅上下文基线：只用上下文字段
   3) 上下文 + 文本：上下文字段 + TF-IDF(char 1-3) + LogisticRegression
 - 另附：规则引擎 v1.1 作为参考线。
-- 切分：按 (来源渠道 × 标注批次) 分组，5 折 GroupKFold 式过拟合之外的分组切分，
+- 切分：按 (来源渠道 id 前缀 A/B/C × 标注批次) 分组，5 折分组切分，
   同组不跨折；各折分别训练并在本折测试集上评估，报告均值 ± 标准差。
 - 输出 results/evaluation_summary.json、results/eval_report.md。
 
@@ -79,29 +79,26 @@ def ctx_frame(rows):
 
 
 def make_folds(rows, k=K, seed=SEED):
-    """按 (来源渠道, 标注批次) 分组做 5 折切分：组内按严重度分层，组间按轮转分配。
-    目的：同一批采集/同一来源的同源条目尽量不跨折，避免同源内容泄漏。"""
+    """按 (来源渠道 id 前缀, 标注批次) 分组做 5 折切分：组内按严重度分层、跨类交替分配。
+    目的：同一渠道同一批采集的同源条目不跨折，避免同源内容泄漏。
+    注意：组键用 id 首字母（A=App Store / B=黑猫投诉 / C=应用宝）+ batch，
+    不用 `来源` 列（该列记录的是标签来自谁标/仲裁，不是采集渠道，PR #29 评审意见 1）。"""
     rng = np.random.default_rng(seed)
     groups = defaultdict(list)
     for i, r in enumerate(rows):
-        groups[(r["batch"], r["来源"])].append(i)
+        groups[(r["id"][0], r["batch"])].append(i)
     fold_of = np.full(len(rows), -1, dtype=int)
     for g, idxs in sorted(groups.items()):
         buckets = defaultdict(list)
         for i in idxs:
             buckets[rows[i]["严重度"]].append(i)
-        order = []
-        for lv in LEVELS:
-            for i in buckets[lv]:
-                order.append((lv, i))
-        # 跨严重度交替分配 → 每折的严重度比例更均衡
-        buckets2 = {lv: list(rng.permutation(buckets[lv])) for lv in LEVELS}
+        buckets = {lv: list(rng.permutation(buckets[lv])) for lv in LEVELS}
         pos = 0
         turn = 0
-        while any(buckets2[lv] for lv in LEVELS):
+        while any(buckets[lv] for lv in LEVELS):
             lv = LEVELS[turn % len(LEVELS)]
-            if buckets2[lv]:
-                i = buckets2[lv].pop()
+            if buckets[lv]:
+                i = buckets[lv].pop()
                 fold_of[i] = pos % k
                 pos += 1
             turn += 1
@@ -299,7 +296,7 @@ def main():
     # ---------- 写一份 md 结果表
     lines = ["# 评估结果（自动生成）", "",
              f"- 样本数：{n}（{dict(Counter(y))}）",
-             f"- 切分：按 (批次×来源) 分组 5 折，折大小 {out_all['meta']['fold_sizes']}，seed={SEED}",
+             f"- 切分：按 (来源渠道 id 前缀 × 标注批次) 分组 5 折，折大小 {out_all['meta']['fold_sizes']}，seed={SEED}",
              "", "| 方案 | Macro-F1 | Acc | 红 TP/FN/FP | 黄 F1 | 归档 F1 |",
              "|---|---|---|---|---|---|"]
     for key, label in names:
