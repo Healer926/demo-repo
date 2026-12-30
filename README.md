@@ -4,7 +4,8 @@
 > 没做过协作也没关系：按 [`docs/协作指南.md`](docs/协作指南.md) 一步步来。
 
 - 线上页面（当前线上仍是 v1.0；v1.1 页面在 [`web/招聘舆情分诊台_v1.1.html`](web/招聘舆情分诊台_v1.1.html)，未重新发布）：<https://workbuddy.link/p/UnS04aqYIYeQD9CMSIgxjs>
-- 任务看板（Issues）：<https://github.com/Healer926/demo-repo/issues>
+- 任务看板（Issues）：<https://github.com/Healer926/demo-repo/issues>（11 条任务已全部完成并关闭，默认列表只显示 Open，看已关闭：<https://github.com/Healer926/demo-repo/issues?q=is%3Aissue+is%3Aclosed>）
+- 任务分配总表：[`docs/任务分配.md`](docs/任务分配.md)（11 条任务 × 负责人 × 产出 × PR，一页看全）
 - 里程碑（v1.1 协作演练）：<https://github.com/Healer926/demo-repo/milestone/1>
 - 版本发布（v1.1）：<https://github.com/Healer926/demo-repo/releases/tag/v1.1>
 
@@ -80,6 +81,7 @@
 ├─ CONTRIBUTORS.md            ← 三人分工与产出归属（每份产出是谁的、在哪个 PR 落库）
 ├─ docs/
 │  ├─ 协作指南.md             ← GitHub 协作 7 步、命令、review、冲突处理
+│  ├─ 任务分配.md             ← 11 条任务 × 负责人 × 产出 × PR 一页总览
 │  ├─ 标注规范_v1.1.md        ← 定稿冻结版（v1.1）；草案留档 标注规范_v1.1_草案.md
 │  ├─ 规则库_v1.0.md / 规则库_v1.1.md / 规则变更记录.md
 │  ├─ DATA_CARD.md            ← 数据卡（来源、标注、仲裁、偏差披露）
