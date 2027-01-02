@@ -2,8 +2,10 @@
 
 | 脚本 | 谁交付 | 用途 | 对应 Issue |
 |---|---|---|---|
-| `evaluate.py` | zhiji-bigdate | 读标注文件，算一致率、Cohen's κ、混淆矩阵、各类 P/R/F1、红色召回；对 `golden_30.csv` 跑回归 | #7 |
-| `train_baseline.py` | zhiji-bigdate | 用 900 条终版人工标签训练 TF-IDF + 线性模型，与规则引擎对比 | #9 |
+| `rules_v1_1.py` | Healer926 | 规则引擎参考实现：`classify(text, ver)` 支持 v1.0 / v1.1，附 30 条金标准回归与 900 条扫描 | #8 |
+| `evaluate.py` | zhiji-bigdate | 读标注文件，算一致率、Cohen's κ、混淆矩阵、各类 P/R/F1、红色召回；对 `golden_30.csv` 跑回归；生成 `reports/eval_pilot.md`（参考标签优先用 `labels/final_900.csv` 终版，重跑保留已填的仲裁结论） | #7 |
+| `merge_labels.py` | zhiji-bigdate | 合并三批 round1 + round2 回填 + 仲裁覆盖 → `labels/final_900.csv` | #9 |
+| `train_baseline.py` | zhiji-bigdate | 用 900 条终版人工标签训练 TF-IDF + 线性模型，与规则引擎对比 → `reports/model_vs_rules.md` + `models/*.joblib` | #9 |
 
 ## 约定
 

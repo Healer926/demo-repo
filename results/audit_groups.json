@@ -1,0 +1,174 @@
+{
+  "by_source": {
+    "App Store": {
+      "n": 300,
+      "pos": 164,
+      "neg": 136,
+      "tp": 152,
+      "fn": 12,
+      "fp": 29,
+      "tn": 107,
+      "fp_rate": 0.2132,
+      "fn_rate": 0.0732,
+      "recall": 0.9268,
+      "precision": 0.8398
+    },
+    "黑猫投诉": {
+      "n": 300,
+      "pos": 157,
+      "neg": 143,
+      "tp": 139,
+      "fn": 18,
+      "fp": 34,
+      "tn": 109,
+      "fp_rate": 0.2378,
+      "fn_rate": 0.1146,
+      "recall": 0.8854,
+      "precision": 0.8035
+    },
+    "应用宝": {
+      "n": 300,
+      "pos": 110,
+      "neg": 190,
+      "tp": 83,
+      "fn": 27,
+      "fp": 13,
+      "tn": 177,
+      "fp_rate": 0.0684,
+      "fn_rate": 0.2455,
+      "recall": 0.7545,
+      "precision": 0.8646
+    }
+  },
+  "by_perspective": {
+    "求职者": {
+      "n": 275,
+      "pos": 179,
+      "neg": 96,
+      "tp": 170,
+      "fn": 9,
+      "fp": 35,
+      "tn": 61,
+      "fp_rate": 0.3646,
+      "fn_rate": 0.0503,
+      "recall": 0.9497,
+      "precision": 0.8293
+    },
+    "不确定": {
+      "n": 548,
+      "pos": 189,
+      "neg": 359,
+      "tp": 142,
+      "fn": 47,
+      "fp": 32,
+      "tn": 327,
+      "fp_rate": 0.0891,
+      "fn_rate": 0.2487,
+      "recall": 0.7513,
+      "precision": 0.8161
+    },
+    "招聘者": {
+      "n": 77,
+      "pos": 63,
+      "neg": 14,
+      "tp": 62,
+      "fn": 1,
+      "fp": 9,
+      "tn": 5,
+      "fp_rate": 0.6429,
+      "fn_rate": 0.0159,
+      "recall": 0.9841,
+      "precision": 0.8732
+    }
+  },
+  "by_length": {
+    "中文本(5-49字)": {
+      "n": 681,
+      "pos": 336,
+      "neg": 345,
+      "tp": 282,
+      "fn": 54,
+      "fp": 56,
+      "tn": 289,
+      "fp_rate": 0.1623,
+      "fn_rate": 0.1607,
+      "recall": 0.8393,
+      "precision": 0.8343
+    },
+    "长文本(≥50字)": {
+      "n": 125,
+      "pos": 95,
+      "neg": 30,
+      "tp": 92,
+      "fn": 3,
+      "fp": 20,
+      "tn": 10,
+      "fp_rate": 0.6667,
+      "fn_rate": 0.0316,
+      "recall": 0.9684,
+      "precision": 0.8214
+    },
+    "短文本(<5字)": {
+      "n": 94,
+      "pos": 0,
+      "neg": 94,
+      "tp": 0,
+      "fn": 0,
+      "fp": 0,
+      "tn": 94,
+      "fp_rate": 0.0,
+      "fn_rate": null,
+      "recall": null,
+      "precision": null
+    }
+  },
+  "by_level": {
+    "黄": {
+      "n": 388,
+      "pos": 388,
+      "neg": 0,
+      "tp": 339,
+      "fn": 49,
+      "fp": 0,
+      "tn": 0,
+      "fp_rate": null,
+      "fn_rate": 0.1263,
+      "recall": 0.8737,
+      "precision": 1.0
+    },
+    "红": {
+      "n": 43,
+      "pos": 43,
+      "neg": 0,
+      "tp": 35,
+      "fn": 8,
+      "fp": 0,
+      "tn": 0,
+      "fp_rate": null,
+      "fn_rate": 0.186,
+      "recall": 0.814,
+      "precision": 1.0
+    },
+    "归档": {
+      "n": 469,
+      "pos": 0,
+      "neg": 469,
+      "tp": 0,
+      "fn": 0,
+      "fp": 76,
+      "tn": 393,
+      "fp_rate": 0.162,
+      "fn_rate": null,
+      "recall": null,
+      "precision": 0.0
+    }
+  },
+  "error_counts": {
+    "红降黄(漏报红)": 14,
+    "误报": 76,
+    "漏报": 57,
+    "类别错": 4
+  },
+  "n_errors": 151,
+  "n": 900
+}

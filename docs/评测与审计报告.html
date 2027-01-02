@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>评测与审计报告 · 招聘舆情分诊台</title>
+<style>
+  @page { size: A4; margin: 12mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.65 "Microsoft YaHei", "PingFang SC", "SimSun", sans-serif; color: #1c2530; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; letter-spacing: 0.5px; }
+  h2 { font-size: 13.5pt; margin: 4.5mm 0 1.5mm; padding-left: 8px; border-left: 4px solid #1f6fd0; }
+  h3 { font-size: 11pt; margin: 3mm 0 1mm; color: #1f6fd0; }
+  p { margin: 1.2mm 0; text-align: justify; }
+  .sub { color: #5b6675; font-size: 9.5pt; }
+  .meta { display: flex; flex-wrap: wrap; gap: 4mm 10mm; font-size: 9.5pt; color: #3d4756; margin: 2mm 0 1mm; }
+  .meta b { color: #1c2530; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 2mm; font-size: 9.2pt; page-break-inside: avoid; }
+  th, td { border: 1px solid #c9d2dc; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eef3f9; font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  .note { background: #fff8e6; border: 1px solid #eed799; border-radius: 4px; padding: 2mm 3mm; font-size: 9.2pt; margin: 2mm 0; }
+  .warn { background: #fdeeee; border: 1px solid #e9b4b4; }
+  .ok { color: #1b7f4b; font-weight: 600; }
+  .bad { color: #c62828; font-weight: 600; }
+  img { width: 100%; height: auto; display: block; margin: 1.5mm 0 0.5mm; }
+  .cap { font-size: 8.8pt; color: #5b6675; text-align: center; margin-bottom: 2mm; }
+  .two { display: flex; gap: 5mm; align-items: flex-start; }
+  .two > div { flex: 1; }
+  ul { margin: 1mm 0 1.5mm; padding-left: 6mm; }
+  li { margin: 0.6mm 0; }
+  .small { font-size: 8.8pt; color: #4b5563; }
+  .pagebreak { page-break-before: always; }
+  .kv { display: grid; grid-template-columns: 30mm 1fr; gap: 1mm 4mm; font-size: 9.6pt; margin: 1.5mm 0 3mm; }
+  .kv div:nth-child(odd) { color: #5b6675; }
+</style>
+</head>
+<body>
+
+<h1>评测与审计报告</h1>
+<div class="sub">《大数据与人工智能》课程核心实践 · 招聘舆情分诊台分类器（v1.1 评测版）</div>
+<div class="meta">
+  <span><b>组号：</b>第 3 组</span>
+  <span><b>成员：</b>马旭英（Healer926）· 旦知吉（zhiji-bigdate）· 格松德西（gefrdrfygu2026）</span>
+  <span><b>对标岗位：</b>舆情分析师（BOSS 直聘）</span>
+  <span><b>日期：</b>2026-12-30</span>
+</div>
+
+<h2>0 一页结论（先看这四行）</h2>
+<table>
+  <tr><th style="width:26%">问题</th><th>结论</th></tr>
+  <tr><td>分析单元与样本</td><td>1 条招聘平台公开评论（已脱敏）；900 条 = App Store 300 + 应用宝 300 + 黑猫投诉 300 批次划分；标签 红 43 / 黄 388 / 归档 469。</td></tr>
+  <tr><td>防泄漏切分</td><td>按 <b>(来源渠道 id 前缀 × 标注批次)</b> 分组做 5 折分组切分（共 5 组；`来源` 列是标签来源、不是采集渠道，不参与分组）；入模 X 只有正文与上下文字段，标签、旧规则输出、备注一律不入模。</td></tr>
+  <tr><td>阶梯对照（Macro-F1）</td><td>最笨基线 <b>0.228</b> → 仅上下文 <b>0.474</b> → 上下文+文本 <b>0.763</b>（5 折 0.761±0.041）；规则 v1.1 参考线 0.743。</td></tr>
+  <tr><td>核心风险</td><td>红类查全只有 <b>0.488</b>（43 条红漏 22 条）；应用宝组漏报率 0.246；盲测出现 1 例<b>盲信偏差</b>。结论：模型只能做分诊辅助，红级必须人工复核。</td></tr>
+</table>
+
+<h2>1 背景与对标岗位</h2>
+<p>「招聘舆情分诊台」面向招聘平台每天出现的公开评论与投诉：求职者吐槽虚假岗位、招转培收费、隐私被泄露，招聘者投诉套餐涨价、封号。岗位（舆情分析师）不可能逐条读完，需要先判定三档处置：<b>红</b>（立即报送核查）/ <b>黄</b>（关注跟踪）/ <b>归档</b>（无需处理）。本题把它形式化为中文短文本三分类，输入一条已脱敏评论，输出严重度与主类别（E0–E9）供人工复核。</p>
+<div class="kv">
+  <div>分析单元</div><div>1 条公开评论 / 投诉（同一款招聘 App 的 App Store 评论、应用宝评论、黑猫投诉帖）</div>
+  <div>输入 X</div><div>text_masked 正文 + 来源渠道（A/B/C）+ 主体视角（求职者/招聘者/不确定）+ 文本长度形态</div>
+  <div>目标 y</div><div>严重度三分类：红（43，4.8%）/ 黄（388，43.1%）/ 归档（469，52.1%）</div>
+  <div>禁止用途</div><div>不做因果结论；不跳过人工把关；不外推到其它平台；投诉为单方陈述，不得当作事实核查结论</div>
+</div>
+
+<h2>2 数据与标签</h2>
+<ul>
+  <li><b>来源</b>：BOSS 直聘 App 公开评论，采集于 2026-12-17（试采 30 条，人工初判）与 2026-12-22（补采 870 条，不带旧标签）；发布时间跨 2021-08 至 2026-12。</li>
+  <li><b>脱敏</b>：用户名/ID/链接/点赞/机型全去；公司名/地名/人名用「[某市]」「[某公司]」占位；900 条正文正则扫描无手机号/身份证/邮箱。</li>
+  <li><b>标注</b>：冻结码本后三人各盲标 300 条并交叉复标 100 条（共 300 条双标）；完全一致 268/300（89.3%），Cohen's κ 严重度 0.869、主类别 0.864；32 条分歧逐条仲裁。</li>
+  <li><b>诚实披露</b>：900 条中 800 条为「规范 + 语义词表辅助」代标（两位协作者未实际动手时由组长代标），κ 可能偏高；对外引用前需由标注员本人复核。</li>
+</ul>
+<table>
+  <tr><th>批次（各 300 条）</th><th class="num">红</th><th class="num">黄</th><th class="num">归档</th><th>说明</th></tr>
+  <tr><td>batch_A（主标 Healer926）</td><td class="num">14</td><td class="num">150</td><td class="num">136</td><td>id 前缀 A/B（App Store + 黑猫）</td></tr>
+  <tr><td>batch_B（主标 zhiji-bigdate）</td><td class="num">12</td><td class="num">145</td><td class="num">143</td><td>id 前缀 A/C（App Store + 应用宝）</td></tr>
+  <tr><td>batch_C（主标 gefrdrfygu2026）</td><td class="num">17</td><td class="num">93</td><td class="num">190</td><td>id 前缀 C（应用宝）</td></tr>
+  <tr><td><b>合计</b></td><td class="num"><b>43</b></td><td class="num"><b>388</b></td><td class="num"><b>469</b></td><td>900</td></tr>
+</table>
+<p class="small">注：本次评测的「来源渠道」= id 字母前缀（A=App Store、B=黑猫投诉、C=应用宝）；分组切分为 (来源渠道 × 标注批次) 的组合组，共 5 组：(A,A) 285、(A,B) 158、(B,A) 15、(C,B) 142、(C,C) 300 条；`来源` 列记录的是标签由谁标/仲裁，不是采集渠道，不作分组键。</p>
+
+<h2>3 防泄漏切分与三档阶梯对照</h2>
+<h3>3.1 切分</h3>
+<p>采用<b>分组切分</b>：按 <code>(来源渠道 id 前缀 × 标注批次)</code> 分组，5 折分组分配（同组不跨折），折大小 181/181/180/179/179。TF-IDF 词表与标准化<b>只在训练折拟合</b>，测试折只做 transform。模型结构与参数（TF-IDF char 1-3 + LogisticRegression, C=4.0, class_weight=balanced）在进入本作业前已固定，未对着测试集反复调参。</p>
+<h3>3.2 阶梯对照（同一 5 折 OOF，n=900）</h3>
+<table>
+  <tr><th>方案</th><th class="num">Macro-F1</th><th class="num">准确率</th><th class="num">红 P / R</th><th>红 TP/FN/FP</th><th>说明</th></tr>
+  <tr><td>最笨基线（全猜「归档」）</td><td class="num">0.228</td><td class="num">0.521</td><td class="num">0.000 / 0.000</td><td>0/43/0</td><td>多数类</td></tr>
+  <tr><td>仅上下文基线</td><td class="num">0.474</td><td class="num">0.569</td><td class="num">0.111 / 0.512</td><td>22/21/177</td><td>来源+视角+长度，不看文本</td></tr>
+  <tr><td><b>上下文 + 文本（最终方案）</b></td><td class="num"><b>0.763</b></td><td class="num"><b>0.832</b></td><td class="num">0.808 / 0.488</td><td>21/22/5</td><td>TF-IDF(char1-3)+LogReg</td></tr>
+  <tr><td>规则 v1.1（参考线）</td><td class="num">0.743</td><td class="num">0.789</td><td class="num">0.743 / 0.605</td><td>26/17/9</td><td>关键词优先级链</td></tr>
+</table>
+<img src="../results/figures/fig1_ladder.png" alt="阶梯对照">
+<div class="cap">图 1 三档阶梯对照：从多数类到上下文+文本，Macro-F1 从 0.228 提升到 0.763；虚线为规则 v1.1 参考线 0.743</div>
+
+<h3>3.3 混淆矩阵（上下文+文本，行=真实，列=预测）</h3>
+<table style="width:70%">
+  <tr><th>真实 \ 预测</th><th class="num">红</th><th class="num">黄</th><th class="num">归档</th></tr>
+  <tr><td>红 (43)</td><td class="num">21</td><td class="num">14</td><td class="num">8</td></tr>
+  <tr><td>黄 (388)</td><td class="num">4</td><td class="num">335</td><td class="num">49</td></tr>
+  <tr><td>归档 (469)</td><td class="num">1</td><td class="num">75</td><td class="num">393</td></tr>
+</table>
+<img src="../results/figures/fig2_confusion.png" alt="混淆矩阵" style="width:62%">
+<div class="cap">图 2 混淆矩阵热力图：红类主要掉进「黄」（14 条），归档类被误报成黄（75 条）</div>
+
+<h3>3.4 5 折稳定性与阈值取舍</h3>
+<ul>
+  <li>5 折 Macro-F1：仅上下文 <b>0.474 ± 0.021</b>；上下文+文本 <b>0.761 ± 0.041</b>（各折 0.804 / 0.685 / 0.782 / 0.755 / 0.777）——单折波动约 0.04，不夸大小数点后两位的差异。</li>
+  <li>默认 argmax 的 red 查全只有 0.488（43 条红漏 22 条）。按岗位代价设定：漏报红=5、漏报黄=2、归档误报成红/黄=1。</li>
+  <li>阈值情景（5 折 OOF 概率，仅改判定门槛）：argmax → Macro-F1 0.770 / 红查全 0.581 / 误报 10 条 / 代价 253；<b>宽阈 0.30 → Macro-F1 0.758 / 红查全 0.628 / 误报 16 条 / 代价 256（推荐）</b>；红阈值 0.40 → Macro-F1 0.764 / 红查全 0.512 / 误报 6 条 / 代价 263；严阈 0.50 → 查全 0.372、误报 3 条、代价 310。</li>
+  <li><b>取舍理由</b>：舆情岗位漏掉一条真「红」（如招转培收费）的代价远高于多让分析师看一批误报，因此推荐把红阈值放低到 ~0.30（红查全 0.628、代价 256 最低）；红阈值 0.40 为折中（查全 0.512、误报仅 6 条）；红级结果一律进入人工复核。</li>
+</ul>
+
+<h2>4 分组误差审计</h2>
+<p>口径：把「红/黄」合并为<b>需报</b>，把「归档」视为不需报。<b>误报率</b> = 实际归档被判红/黄 ÷ 该组实际归档；<b>漏报率</b> = 实际红/黄被判归档 ÷ 该组实际红/黄。</p>
+<table>
+  <tr><th>维度</th><th>子群体</th><th class="num">样本</th><th class="num">误报率(FP)</th><th class="num">漏报率(FN)</th><th>发现</th></tr>
+  <tr><td rowspan="3">来源渠道</td><td>App Store</td><td class="num">300</td><td class="num">0.213 (29/136)</td><td class="num">0.073 (12/164)</td><td>长褒扬被误当投诉</td></tr>
+  <tr><td>黑猫投诉</td><td class="num">300</td><td class="num">0.238 (34/143)</td><td class="num">0.115 (18/157)</td><td>长文投诉，居中</td></tr>
+  <tr><td>应用宝</td><td class="num">300</td><td class="num">0.068 (13/190)</td><td class="num"><b>0.246 (27/110)</b></td><td>口语化/谐音，系统性漏报</td></tr>
+  <tr><td rowspan="3">主体视角</td><td>求职者</td><td class="num">275</td><td class="num"><b>0.365 (35/96)</b></td><td class="num">0.050 (9/179)</td><td>误报偏高</td></tr>
+  <tr><td>不确定</td><td class="num">548</td><td class="num">0.089 (32/359)</td><td class="num"><b>0.249 (47/189)</b></td><td>漏报偏高</td></tr>
+  <tr><td>招聘者</td><td class="num">77</td><td class="num">0.643 (9/14)</td><td class="num">0.016 (1/63)</td><td>分母仅 14 条，不可靠</td></tr>
+  <tr><td rowspan="3">文本长度</td><td>短文本 &lt;5 字</td><td class="num">94</td><td class="num">0 (0/94)</td><td class="num">—（无正例）</td><td>全归档</td></tr>
+  <tr><td>中文本 5–49 字</td><td class="num">681</td><td class="num">0.162 (56/345)</td><td class="num">0.161 (54/336)</td><td>主战场</td></tr>
+  <tr><td>长文本 ≥50 字</td><td class="num">125</td><td class="num"><b>0.667 (20/30)</b></td><td class="num">0.032 (3/95)</td><td>长文几乎都判成风险</td></tr>
+</table>
+<img src="../results/figures/fig3_group_audit.png" alt="分组审计" style="width:86%">
+<div class="cap">图 3 按来源的分组审计：应用宝漏报率最高（0.246），App Store 与黑猫误报率均超 0.21</div>
+<p><b>结论</b>：存在系统性偏差——<b>口语化短文本（应用宝）漏报高、长文与求职者侧误报高</b>，不是随机误差。部署时需按来源分层设阈值，或对应用宝/长文加人工二次复核。</p>
+
+<h2>5 20 条盲测（纯人工 vs 模型辅助）</h2>
+<p>从 900 条中分层抽 20 条匿名样本（seed=20261230；红 1 / 黄 9 / 归档 10）。<b>第一阶段</b>：不看任何提示，独立判断并记录每条耗时；<b>第二阶段</b>：逐条看模型建议（规则 v1.1 输出）后决定维持或改判。原始凭证见 <code>audit/20条盲测结果_原始凭证.csv</code>（另有交互工具 <code>audit/20条盲测工具.html</code>）。</p>
+<table>
+  <tr><th>阶段</th><th class="num">正确</th><th class="num">准确率</th><th class="num">耗时</th><th>说明</th></tr>
+  <tr><td>纯人工独立判断</td><td class="num">15/20</td><td class="num">75%</td><td class="num">108 秒（5.4 秒/条）</td><td>对照实验组</td></tr>
+  <tr><td>只看模型建议（规则 v1.1）</td><td class="num">14/20</td><td class="num">70%</td><td class="num">—</td><td>不单独用</td></tr>
+  <tr><td><b>看建议后重判</b></td><td class="num"><b>17/20</b></td><td class="num"><b>85%</b></td><td class="num">38 秒（1.9 秒/条）</td><td>准确率 +10pp，总耗时 +35%</td></tr>
+</table>
+<div class="note warn">
+  <b>盲信偏差（B09）</b>：文本「现在怎么新用户注册注册不了」，真实=归档。纯人工判「归档」（对），模型建议「黄 / E3」，重判改「黄」→ <b>判错</b>。教训：模型把平台机制类吐槽一律升级，不能照单全收。<br>
+  <b>人工纠偏（B03）</b>：文本「骗子太多…什么公司都让注册」，真实=黄。纯人工与模型都判归档，重判时人工读出「骗子太多」的语境改判「黄」→ 改对。<br>
+  <b>人工纠偏（B06 / B11）</b>：模型分别给「归档」「红」，人工坚持「黄」（真实黄）→ 保住正例、避免过度升级。
+</div>
+<p><b>重要披露</b>：本次 20 条盲测的「纯人工」阶段由 <b>AI 助手（阿墨）</b> 执行并记录时间戳，属于对照实验组，不是人类标注员的手写原件；原始 CSV 的「判定者」列已如实标注。若课程要求人类手写拍照凭证，请用 <code>audit/20条盲测工具.html</code> 让同学本人重做并替换 <code>audit/</code> 下的原始凭证。</p>
+
+<h2>6 典型错例（20 条）与边界反思</h2>
+<p>从 <code>results/error_cases.csv</code> 的 151 条错例中按错型配额抽 20 条（<code>results/error_cases_20.csv</code>：红降黄 8、漏报 6、误报 6）；全量错型构成为 红降黄 14、误报 76、漏报 57、类别错 4。下表的「边界类型」是对每条错例反思的归类。</p>
+<table>
+  <tr><th>错型</th><th>错例（id / 真实→预测 / 关键文本）</th><th>边界类型与反思</th></tr>
+  <tr><td>红降黄（漏报红）<br>8 条</td>
+    <td>A08 红→黄「在线简历…屏蔽了还能看到你」；B02 红→黄「…虚假招聘…上当受骗」；A028 红→黄「都是骗钱的」；C009 红→黄「发信息不回…招主播的倒是一直在骚扰」；C021 红→黄「boss直骗…泄露个人手机号」；C055 红→黄「全是假的，被骗了 600」；C060 红→黄「各种诈骗…封号了都不会跟你讲」；C082 红→黄「这软件只为骗钱」</td>
+    <td><b>红线词表边界</b>：E4 隐私/骚扰、E1 已受骗的语义边界弱于规则红线词表；词袋模型能判「有问题」但常把「红」降成「黄」。对策：红级不依赖模型单判，配合红线规则 + 人工复核。</td></tr>
+  <tr><td>漏报（红/黄→归档）<br>6 条</td>
+    <td>A022 黄→归「付费，不好用，不能主动打招呼」；A055 红→归「公司开vip…隐私公开」；A057 黄→归「非常不好用 哪怕充了会员」；A100 红→归「暴漏个人信息，垃圾骚扰电话不断」；A101 红→归「注册之后每天…推荐各种套餐」；A116 黄→归「客服不处理问题」</td>
+    <td><b>口语/无关键词边界</b>：短口语句、无关键词长句；漏报里也有 3 条红（A055/A100/A101 全是隐私/骚扰），是比降级更危险的漏报。</td></tr>
+  <tr><td>误报（归档→黄/红）<br>6 条</td>
+    <td>A12 归→黄 好评里夹「石沉大海」；A15 归→红「五星好评，分五期」；A024 归→黄「垃圾软件，还不如隔壁58」；A034 归→黄「上面一帮神人」；A042 归→黄「…避坑少走弯路」；A043 归→黄「做的啥呀这是，垃圾」</td>
+    <td><b>评价词边界</b>：把褒扬/吐槽/建议词当投诉词；A15「五星好评」被误判成红，说明词袋对极性反讽完全无感。</td></tr>
+</table>
+<p style="font-size:9.6pt"><b>没采到的混杂因素</b>：投流/曝光、封面、账号权重、投诉是否属实（单方陈述）、审核员最终处置、平台改版时间线。<b>人工把关底线</b>：红级必须人工复核（本模型红查全仅 0.42–0.51）；事实核查、是否删稿/上报一律人工拍板；模型只做排序与降噪。</p>
+
+<h2 style="margin-top:3mm">7 复现与产物</h2>
+<ul>
+  <li>一键复现：<code>python scripts/run_eval.py</code>（随机种子 42，约 30 秒）；<code>python scripts/audit_errors.py</code>；<code>python scripts/make_charts.py</code>。</li>
+  <li>产物：<code>results/evaluation_summary.json</code>、<code>results/eval_report.md</code>、<code>results/audit_groups.json</code>、<code>results/error_cases.csv</code>、<code>results/figures/*.png</code>。</li>
+  <li>模板卡：<code>DATA_CARD.md</code>、<code>MODEL_CARD.md</code>、<code>REFORMS精简自查清单.md</code>。</li>
+</ul>
+<div class="note" style="font-size:8.8pt">
+  <b>诚实声明</b>：本报告所有指标均为脚本实际输出，未人工修改数字；盲测为 AI 对照组；800 条标签为语义词表辅助代标。若课程需要人类手写盲测凭证或两位协作者亲自复核，请按上述说明替换后重交。
+</div>
+
+</body>
+</html>

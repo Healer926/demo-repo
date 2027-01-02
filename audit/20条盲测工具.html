@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>招聘舆情分诊台 · 20条盲测工具</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--ink:#1c2530;--sub:#5b6675;--line:#dde3ea;--blue:#1f6fd0;--red:#c62828;--yellow:#b7791f;--green:#1b7f4b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:18px}
+  .note{background:#fff8e6;border:1px solid #f0d58a;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:16px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .item h3{margin:0 0 6px;font-size:13px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between}
+  .text{font-size:15px;margin:0 0 10px;white-space:pre-wrap;word-break:break-word}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+  .row label{font-size:13px;color:var(--sub);margin-right:4px}
+  .pill{border:1px solid var(--line);background:#fff;border-radius:16px;padding:3px 12px;font-size:13px;cursor:pointer;user-select:none}
+  .pill.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .pill.on.red{background:var(--red);border-color:var(--red)}
+  .pill.on.yellow{background:#a26b00;border-color:#a26b00}
+  .pill.on.green{background:var(--green);border-color:var(--green)}
+  .t{width:82px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:13px}
+  .hint{font-size:12px;color:var(--sub);margin-top:4px}
+  .bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-radius:10px 10px 0 0}
+  button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
+  button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .prog{font-size:12px;color:var(--sub)}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9}
+  .modal.show{display:flex}
+  .panel{background:#fff;border-radius:12px;padding:16px;max-width:92vw;max-height:88vh;overflow:auto;width:900px}
+  textarea{width:100%;height:110px;font:12px/1.5 Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>招聘舆情分诊台 · 20 条匿名盲测</h1>
+<div class="sub">《大数据与人工智能》分类器评测 · 假想岗位：舆情分析师 / 内容审核运营</div>
+<div class="note">
+  类型：<b>红</b>＝必须立即报送核查；<b>黄</b>＝关注 / 跟踪；<b>归档</b>＝无需处理。<br>
+  <b>第一阶段</b>：不看任何提示，凭文本独立判断，记录每条耗时（秒）。填完后点「第一阶段完成 → 查看模型建议」进入第二阶段。<br>
+  <b>第二阶段</b>：逐条看模型建议，可维持或改判，系统记录你是否改判。全部完成后导出 CSV 存档。
+</div>
+<div id="list"></div>
+<div class="bar">
+  <span class="prog" id="prog"></span>
+  <button id="btnStage2" class="primary">第一阶段完成 → 查看模型建议</button>
+  <span id="stamp2" class="hint"></span>
+  <button id="btnExport" style="display:none" class="primary">导出盲测结果 CSV</button>
+  <button id="btnReset">清空重做</button>
+</div>
+</div>
+
+<div class="modal" id="modal"><div class="panel">
+  <h3 style="margin:0 0 8px">导出结果（复制下方内容，保存为 20条盲测结果_原始.csv）</h3>
+  <textarea id="out"></textarea>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="primary" id="btnCopy">复制</button>
+    <button id="btnClose">关闭</button>
+  </div>
+</div></div>
+
+<script>
+const ITEMS = [{"no": "B01", "text": "我就想知道半年多过去了，为啥还不让注册新用户？"}, {"no": "B02", "text": "已读不回什么毛线，在线也不回。不招人就不要挂起嘛，真是的。"}, {"no": "B03", "text": "有病 真的是 一年前还可以 是现在骗子太多了 你什么公司都让注册 所以等不了 还要配合公安机关检查 不让登 si ma玩意"}, {"no": "B04", "text": "没啥用"}, {"no": "B05", "text": "我于2026年3月9日在BOSS直聘看到“手机配件厂300/天包吃住”招聘信息，联系对方后，对方承诺薪资7500-8000元/月、包吃包住、入职报销车费并提供被褥。3月10日，我按要求购买[出发地→目的地]高铁票（145.5元），又支付打车费30.72元前往[某市]。到达后，对方称原厂区不招人，要求转至[另一市]厂区，并收取100元车费。3月11日，对方以身份证打印费、体检费等名义，让我支付80元、60元等费用，累计花费超500元。但截至3月12日，对方始终未安排入职，且所有费用声称需工作满15天才能报销……"}, {"no": "B06", "text": "大部分内容都不真实，看到公司和面试的公司不是同一个，什么朝九晚六双休的工作基本都是假的"}, {"no": "B07", "text": "这软件还不下架？"}, {"no": "B08", "text": "乱封号流批"}, {"no": "B09", "text": "很好用，推荐推荐"}, {"no": "B10", "text": "什么要审核通过，一直都打不开的。"}, {"no": "B11", "text": "为啥点不感兴趣以后还会出来？屏蔽还有上线，还不能屏蔽行业，不是我要找的工作为什么要推？早点倒闭吧"}, {"no": "B12", "text": "这个很好用"}, {"no": "B13", "text": "我要去跑外卖还来boss上找吗？工作都没有匹配的，离谱软件"}, {"no": "B14", "text": "各种认证，太麻烦！"}, {"no": "B15", "text": "根本进不去"}, {"no": "B16", "text": "以前很好用，在这里找到了工作，现在更新之后，无法注册登录，我已经试了数次，还是如此，不知道是什么原因，卸载算了"}, {"no": "B17", "text": "好多中介费！"}, {"no": "B18", "text": "Hu"}, {"no": "B19", "text": "已读不回"}, {"no": "B20", "text": "现在怎么新用户注册注册不了"}];
+const SUG = {"B01": {"level": "归档", "cat": "E9"}, "B02": {"level": "黄", "cat": "E1"}, "B03": {"level": "归档", "cat": "E9"}, "B04": {"level": "归档", "cat": "E9"}, "B05": {"level": "红", "cat": "E2"}, "B06": {"level": "归档", "cat": "E9"}, "B07": {"level": "黄", "cat": "E3"}, "B08": {"level": "黄", "cat": "E3"}, "B09": {"level": "黄", "cat": "E3"}, "B10": {"level": "归档", "cat": "E9"}, "B11": {"level": "红", "cat": "E4"}, "B12": {"level": "归档", "cat": "E0"}, "B13": {"level": "归档", "cat": "E9"}, "B14": {"level": "归档", "cat": "E9"}, "B15": {"level": "归档", "cat": "E9"}, "B16": {"level": "归档", "cat": "E0"}, "B17": {"level": "黄", "cat": "E1"}, "B18": {"level": "归档", "cat": "E9"}, "B19": {"level": "归档", "cat": "E9"}, "B20": {"level": "归档", "cat": "E9"}};
+const KEY = "blindtest_20261230_v1";
+const STAGE1_AT = KEY + "_stage1_done_at";
+let state = JSON.parse(localStorage.getItem(KEY) || "{}");
+let startedAt = JSON.parse(localStorage.getItem(KEY + "_started") || "null");
+
+function nowSec(){ return Math.round(Date.now()/1000); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function labelOf(lv){ return lv === "红" ? "red" : (lv === "黄" ? "yellow" : "green"); }
+
+function render(){
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  const stage2 = !!localStorage.getItem(STAGE1_AT);
+  ITEMS.forEach((it, idx) => {
+    const s = state[it.no] || {};
+    const su = SUG[it.no] || {};
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<h3><span>${it.no}</span><span class="hint">${s.first ? "第一阶段：" + s.first : "尚未判断"}</span></h3>
+      <p class="text">${escapeHtml(it.text)}</p>
+      <div class="row" data-no="${it.no}" data-stage="1">
+        <label>纯人工判断：</label>
+        ${["红","黄","归档"].map(lv => `<span class="pill ${s.first===lv?"on "+labelOf(lv):""}" data-lv="${lv}">${lv}</span>`).join("")}
+        <label>耗时(秒)：</label><input class="t" type="number" min="0" step="1" value="${s.sec1 ?? ""}" data-sec="1">
+      </div>`;
+    if (stage2){
+      const suLabel = su.level ? `${su.level} / ${su.cat || ""}` : "（无建议）";
+      div.innerHTML += `<div class="row" data-no="${it.no}" data-stage="2">
+        <label>模型建议：</label><b style="color:${su.level==='红'?'var(--red)':(su.level==='黄'?'#a26b00':'var(--green)')}">${suLabel}</b>
+        <span style="width:14px"></span>
+        <label>看建议后重判：</label>
+        ${["红","黄","归档"].map(lv => `<span class="pill ${s.second===lv?"on "+labelOf(lv):""}" data-lv="${lv}">${lv}</span>`).join("")}
+        <label>耗时(秒)：</label><input class="t" type="number" min="0" step="1" value="${s.sec2 ?? ""}" data-sec="2">
+      </div>`;
+    }
+    list.appendChild(div);
+  });
+  bind();
+  const n = ITEMS.filter(it => state[it.no] && state[it.no].first).length;
+  document.getElementById("prog").textContent = `已判 ${n}/${ITEMS.length} 条`;
+  if (stage2){
+    document.getElementById("btnStage2").style.display = "none";
+    document.getElementById("btnExport").style.display = "";
+    document.getElementById("stamp2").textContent = "第二阶段开始：" + localStorage.getItem(STAGE1_AT);
+  } else {
+    document.getElementById("btnStage2").style.display = "";
+    document.getElementById("btnExport").style.display = "none";
+  }
+}
+
+function escapeHtml(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function bind(){
+  document.querySelectorAll(".row[data-stage]").forEach(row => {
+    const no = row.dataset.no, stage = row.dataset.stage;
+    row.querySelectorAll(".pill").forEach(p => {
+      p.onclick = () => {
+        const s = state[no] || {};
+        if (stage === "1"){ s.first = p.dataset.lv; } else { s.second = p.dataset.lv; }
+        state[no] = s; save(); render();
+      };
+    });
+    const inp = row.querySelector('input[type=number]');
+    if (inp){
+      inp.oninput = () => {
+        const s = state[no] || {};
+        const v = inp.value === "" ? null : Number(inp.value);
+        if (stage === "1"){ s.sec1 = v; } else { s.sec2 = v; }
+        state[no] = s; save();
+      };
+    }
+  });
+}
+
+document.getElementById("btnStage2").onclick = () => {
+  const missing = ITEMS.filter(it => !(state[it.no] && state[it.no].first));
+  if (missing.length){ alert("还有 " + missing.length + " 条未做纯人工判断，不能进入第二阶段。"); return; }
+  if (!confirm("进入第二阶段后将显示模型建议，无法回退。确认？")) return;
+  localStorage.setItem(STAGE1_AT, new Date().toLocaleString("zh-CN", {hour12:false}));
+  render();
+};
+document.getElementById("btnReset").onclick = () => {
+  if (!confirm("清空全部盲测记录？")) return;
+  localStorage.removeItem(KEY); localStorage.removeItem(STAGE1_AT); localStorage.removeItem(KEY+"_started");
+  state = {}; render();
+};
+document.getElementById("btnExport").onclick = () => {
+  const rows = [["匿名编号","文本","纯人工判断","纯人工耗时_秒","模型建议严重度","模型建议主类别","看建议后重判","重判耗时_秒","是否改判","第一阶段完成时间","第二阶段开始时间"]];
+  ITEMS.forEach(it => {
+    const s = state[it.no] || {}, su = SUG[it.no] || {};
+    rows.push([it.no, it.text.replace(/"/g,'""'), s.first||"", s.sec1??"", su.level||"", su.cat||"", s.second||"", s.sec2??"",
+      (s.first && s.second && s.first !== s.second) ? "是" : "否",
+      localStorage.getItem(STAGE1_AT) ? "见下" : "", localStorage.getItem(STAGE1_AT) || ""]);
+  });
+  const csv = rows.map(r => r.map(v => `"${v}"`).join(",")).join("\r\n");
+  document.getElementById("out").value = csv;
+  document.getElementById("modal").classList.add("show");
+  const blob = new Blob(["\ufeff"+csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "20条盲测结果_原始.csv";
+  a.click();
+};
+document.getElementById("btnClose").onclick = () => document.getElementById("modal").classList.remove("show");
+document.getElementById("btnCopy").onclick = () => { const t = document.getElementById("out"); t.select(); document.execCommand("copy"); };
+
+render();
+</script>
+</body>
+</html>
