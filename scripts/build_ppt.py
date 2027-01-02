@@ -61,7 +61,7 @@ def header(slide, kicker, title):
 def footer(slide, n):
     tb(slide, Inches(11.6), Inches(7.05), Inches(1.3), Inches(0.3), f"{n} / 8", 10, SUB, align=PP_ALIGN.RIGHT)
     tb(slide, Inches(0.7), Inches(7.05), Inches(7), Inches(0.3),
-       "招聘舆情分诊台 · 对比数据卡 / 模型卡 / REFORMS 自查 · 第 3 组", 9, SUB)
+       "招聘舆情分诊台 · 对比数据卡 / 模型卡 / REFORMS 自查 · 第十四小组", 9, SUB)
 
 
 # ---------- 1 封面
@@ -73,7 +73,7 @@ tb(s, Inches(0.9), Inches(2.3), Inches(11.5), Inches(1.2), "招聘舆情分诊�
 tb(s, Inches(0.9), Inches(3.7), Inches(11.5), Inches(0.8),
    "900 条公开评论 · 三档分诊（红 / 黄 / 归档）· 无泄漏切分 · 三档阶梯对照 · 20 条盲测", 18, SUB)
 rect(s, Inches(0.9), Inches(4.8), Inches(11.5), Inches(0.02), RGBColor(0xDD, 0xE3, 0xEA))
-tb(s, Inches(0.9), Inches(5.0), Inches(11.5), Inches(0.5), "第 3 组：马旭英（组长）· 旦知吉 · 格松德西", 16, INK)
+tb(s, Inches(0.9), Inches(5.0), Inches(11.5), Inches(0.5), "第十四小组：马旭英（组长）· 旦知吉 · 格松德西", 16, INK)
 tb(s, Inches(0.9), Inches(5.5), Inches(11.5), Inches(0.5), "对标岗位：舆情分析师（BOSS 直聘）｜ 2026-12-31", 14, SUB)
 footer(s, 1)
 
