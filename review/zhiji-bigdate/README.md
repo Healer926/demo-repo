@@ -18,6 +18,7 @@ v1.1 收口后，README / `docs/复盘.md` / DATA_CARD 第 4 节已如实披露�
 | `round2_zhiji-bigdate.csv` | 本人盲标 · batch_C 前 100 条（C143–C242），后 200 行留空 |
 | `diff_vs_proxy.md` | 与 main 代标版的逐条差异对照（分歧 71 条 + 30 条，含统计） |
 | `compare.py` | 复算对照统计的小脚本（仅标准库） |
+| [`arbitration/`](arbitration/README.md) | #5 仲裁争议清单建议：对上述 101 条分歧逐条给出建议结论与规范依据（只提建议，不改任何现有文件） |
 
 ## 标注口径
 
@@ -46,4 +47,5 @@ python review/zhiji-bigdate/compare.py
 ## 边界
 
 - 不覆盖、不删改 main 上现有标签与结果；若采纳其中任一条，请走 `labels/arbitration.csv` 的仲裁流程。
+- `arbitration/` 下的仲裁建议清单只提建议、不改动任何现有标签；是否采纳、采纳哪些条，由 Healer926 按规范 §7 定。
 - 本目录文件不参与 `scripts/evaluate.py`、`scripts/train_baseline.py` 的默认输入路径（脚本不读本目录）。
